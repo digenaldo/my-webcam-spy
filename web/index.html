@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Webcam">
+<title>Webcam</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd;
+               font: 15px -apple-system, system-ui, sans-serif; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  video { max-width: 100%; max-height: 100%; }
+  #msg { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 0; right: 0;
+         text-align: center; pointer-events: none; }
+  #tap { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+         background: #000a; font-size: 18px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <video id="v" autoplay muted playsinline controls></video>
+</div>
+<div id="msg">connecting…</div>
+<div id="tap">▶︎ tap to play</div>
+<script src="/hls.js"></script>
+<script>
+  const KEY = "__KEY__";
+  const src = "/live.m3u8?k=" + KEY;
+  const v = document.getElementById("v");
+  const msg = document.getElementById("msg");
+  const tap = document.getElementById("tap");
+
+  v.addEventListener("playing", () => { msg.textContent = ""; tap.style.display = "none"; });
+  v.addEventListener("waiting", () => { msg.textContent = "buffering…"; });
+
+  let hls;
+  function start() {
+    msg.textContent = "connecting…";
+    if (hls) { hls.destroy(); hls = null; }
+    // Prefer hls.js where it works (Chrome, Firefox, Android); fall back to
+    // native HLS on Safari / iOS, where hls.js is not supported.
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ lowLatencyMode: true, liveSyncDurationCount: 2 });
+      hls.loadSource(src);
+      hls.attachMedia(v);
+      hls.on(Hls.Events.ERROR, (_e, d) => { if (d.fatal) retry(); });
+    } else if (v.canPlayType("application/vnd.apple.mpegurl")) {
+      v.src = src;
+    } else {
+      msg.textContent = "this browser cannot play the stream";
+      return;
+    }
+    v.play().catch(() => { tap.style.display = "flex"; });
+  }
+
+  let timer;
+  function retry() { clearTimeout(timer); timer = setTimeout(start, 3000); }
+
+  tap.addEventListener("click", () => { tap.style.display = "none"; v.play(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
+  start();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+[package]
+name = "my-webcam-spy"
+version = "0.1.0"
+edition = "2021"
+description = "Stream your own webcam to your phone with a single command and a private URL."
+license = "MIT"
+repository = "https://github.com/digenaldo/my-webcam-spy"
+readme = "README.md"
+categories = ["command-line-utilities", "multimedia"]
+keywords = ["webcam", "stream", "hls", "cloudflare", "camera"]
+
+[[bin]]
+name = "my-webcam-spy"
+path = "src/main.rs"
+
+[lib]
+name = "my_webcam_spy"
+path = "src/lib.rs"
+
+[dependencies]
+tiny_http = "0.12"
+getrandom = "0.2"
+qrcode = { version = "0.14", default-features = false }
+ctrlc = { version = "3.5.4", features = ["termination"] }
+libc = "0.2.192"
+
+[profile.release]
+strip = true
+lto = true
+opt-level = "z"

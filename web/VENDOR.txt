@@ -1,0 +1,1 @@
+web/hls.js vendored from https://github.com/video-dev/hls.js (v1.5.17, MIT).
